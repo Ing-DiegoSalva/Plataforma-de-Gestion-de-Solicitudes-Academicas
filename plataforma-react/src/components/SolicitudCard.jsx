@@ -93,8 +93,8 @@ function SolicitudCard({ solicitud, onEditar, onEliminar, enviando }) {
               onChange={e => setDatos({...datos, estado:e.target.value})}>
               <option>Pendiente</option>
               <option value="En revisión">En revisión</option>
-              <option>Aprobado</option>
-              <option>Rechazado</option>
+              <option>Aprobada</option>
+              <option>Rechazada</option>
             </select>
           </label>
 
