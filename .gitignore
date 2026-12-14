@@ -1,4 +1,11 @@
-﻿node_modules/
+node_modules/
 .env
 *.log
 /main/
+
+# Build y entornos
+dist/
+.next/
+.env.local
+.env.*.local
+!.env.example

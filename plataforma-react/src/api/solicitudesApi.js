@@ -1,4 +1,6 @@
 
+import { cabecerasCsrf } from "./csrf.js";
+
 const API_URL =
   import.meta.env.VITE_API_URL ||
   "http://localhost:3000/api/solicitudes";
@@ -64,6 +66,7 @@ export async function crearSolicitud(solicitud) {
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
+      ...cabecerasCsrf(),
     },
     body: JSON.stringify({
       estudiante: solicitud.estudiante,
@@ -85,6 +88,7 @@ export async function actualizarSolicitud(id, solicitud) {
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
+        ...cabecerasCsrf(),
       },
       body: JSON.stringify({
         estudiante: solicitud.estudiante,
@@ -105,6 +109,7 @@ export async function eliminarSolicitud(id) {
     {
       method: "DELETE",
       credentials: "include",
+      headers: cabecerasCsrf(),
     }
   );
 

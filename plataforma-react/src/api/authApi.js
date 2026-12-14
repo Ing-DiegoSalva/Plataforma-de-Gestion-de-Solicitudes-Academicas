@@ -1,3 +1,5 @@
+import { guardarTokenCsrf } from './csrf.js';
+
 const API_URL = import.meta.env.VITE_AUTH_URL ||
     'http://localhost:3000/api/auth';
 
@@ -41,7 +43,10 @@ export async function iniciarSesion(email, password) {
         body: JSON.stringify({ email, password })
     });
 
-    return leerRespuesta(respuesta);
+    const datos = await leerRespuesta(respuesta);
+    guardarTokenCsrf(datos.csrfToken);
+
+    return datos;
 }
 
 // Obtener usuario autenticado
@@ -51,7 +56,10 @@ export async function obtenerUsuario() {
         credentials: 'include'
     });
 
-    return leerRespuesta(respuesta);
+    const datos = await leerRespuesta(respuesta);
+    guardarTokenCsrf(datos.csrfToken);
+
+    return datos;
 }
 
 // Cerrar sesión
@@ -61,5 +69,8 @@ export async function cerrarSesion() {
         credentials: 'include'
     });
 
-    return leerRespuesta(respuesta);
+    const datos = await leerRespuesta(respuesta);
+    guardarTokenCsrf('');
+
+    return datos;
 }

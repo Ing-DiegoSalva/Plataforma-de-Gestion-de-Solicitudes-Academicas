@@ -2,8 +2,11 @@ const express = require('express');
 const router = express.Router();
 const solicitudController = require('../controllers/solicitud.controller');
 const { verificarToken } = require('../middleware/auth.middleware');
+const { verificarCsrf } = require('../middleware/csrf.middleware');
 
+// 1) Sesión válida (JWT)  2) Token CSRF en peticiones que modifican datos
 router.use(verificarToken);
+router.use(verificarCsrf);
 
 // GET: consultar todas las solicitudes (con soporte de filtros opcionales por query)
 router.get('/', (req, res) => solicitudController.obtenerTodas(req, res));

@@ -1,13 +1,27 @@
 const mongoose = require('mongoose');
 const Solicitud = require('../models/Solicitud');
 
+function escaparRegex(texto) {
+    return texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 class SolicitudService {
     async listarSolicitudes(filtros = {}) {
         const query = {};
 
         for (const campo of ['estudiante', 'curso', 'descripcion']) {
-            if (filtros[campo]) {
-                query[campo] = { $regex: filtros[campo], $options: 'i' };
+            if (filtros[campo] !== undefined && filtros[campo] !== '') {
+                // Solo texto: evita inyección de operadores NoSQL (?campo[$ne]=x)
+                // y escapa el patrón para impedir ReDoS con expresiones regulares.
+                if (typeof filtros[campo] !== 'string') {
+                    const error = new Error('Filtro no valido');
+                    error.statusCode = 400;
+                    throw error;
+                }
+                query[campo] = {
+                    $regex: escaparRegex(filtros[campo]),
+                    $options: 'i'
+                };
             }
         }
 

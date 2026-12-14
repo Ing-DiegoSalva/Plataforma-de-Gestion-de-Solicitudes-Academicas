@@ -1,6 +1,7 @@
 const Usuario = require('../models/Usuario');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { generarTokenCsrf } = require('../middleware/csrf.middleware');
 
 const opcionesCookie = {
     httpOnly: true,
@@ -125,6 +126,7 @@ const login = async (req, res) => {
 
         return res.status(200).json({
             mensaje: 'Sesión iniciada correctamente',
+            csrfToken: generarTokenCsrf(token),
             usuario: {
                 id: usuario._id,
                 nombre: usuario.nombre,
@@ -156,7 +158,8 @@ const obtenerUsuario = async (req, res) => {
         }
 
         return res.status(200).json({
-            usuario
+            usuario,
+            csrfToken: generarTokenCsrf(req.cookies.token)
         });
 
     } catch (error) {
