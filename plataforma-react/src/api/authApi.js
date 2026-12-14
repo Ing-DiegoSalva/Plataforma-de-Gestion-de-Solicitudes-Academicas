@@ -1,7 +1,6 @@
 import { guardarTokenCsrf } from './csrf.js';
 
-const API_URL = import.meta.env.VITE_AUTH_URL ||
-    'http://localhost:3000/api/auth';
+const API_URL = import.meta.env.VITE_AUTH_URL || '/api/auth';
 
 async function leerRespuesta(respuesta) {
     const contenido = await respuesta.json().catch(() => ({}));

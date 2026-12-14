@@ -2,8 +2,7 @@
 import { cabecerasCsrf } from "./csrf.js";
 
 const API_URL =
-  import.meta.env.VITE_API_URL ||
-  "http://localhost:3000/api/solicitudes";
+  import.meta.env.VITE_API_URL || "/api/solicitudes";
 
 // Convertir estados entre API e interfaz
 function estadoParaInterfaz(estado) {

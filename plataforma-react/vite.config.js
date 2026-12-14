@@ -6,7 +6,10 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'https://pa4-solicitudes-api.onrender.com',
+        // Para usar el backend local: VITE_PROXY_TARGET=http://localhost:3000 npm run dev
+        target:
+          process.env.VITE_PROXY_TARGET ||
+          'https://pa4-solicitudes-api.onrender.com',
         changeOrigin: true,
         secure: true,
       },
