@@ -67,6 +67,10 @@
     color: #2850a7;
     font-size: 0.8rem;
     font-weight: 700;
+    min-width: 48px;
+    min-height: 44px;
+    padding: 0 10px;
+    cursor: pointer;
 }
 
 .login-form .boton-primario {

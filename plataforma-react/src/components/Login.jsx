@@ -120,7 +120,11 @@ export default function Login() {
               type="button"
               className="login-mostrar"
               onClick={() => setMostrarPassword(!mostrarPassword)}
-            ></button>
+              aria-label={mostrarPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+              aria-pressed={mostrarPassword}
+            >
+              {mostrarPassword ? "Ocultar" : "Mostrar"}
+            </button>
           </div>
         </div>
 
