@@ -3,7 +3,7 @@
 **Curso:** Programación Web II (código 30690) · **Institución:** ISIL · **Periodo:** 202620
 **Rama de entrega:** [`pa4-produccion`](https://github.com/Ing-DiegoSalva/Plataforma-de-Gestion-de-Solicitudes-Academicas/tree/pa4-produccion)
 
-**Video público de YouTube:** [PEGAR AQUÍ EL ENLACE]
+**Video público de YouTube:** [https://youtu.be/65zwh5zkLzM](https://youtu.be/65zwh5zkLzM)
 
 > Este README solo declara como realizado lo que cuenta con evidencia en `docs/` o en el historial de commits.
 > Lo que aún no tiene evidencia figura como pendiente en la sección 6.
@@ -14,9 +14,9 @@
 | --- | --- | --- |
 | Diego Fernando Salva Puerta | Responsable técnico de la EI | Despliegue, seguridad (Helmet, CSRF, XSS), pruebas, auditoría Lighthouse y documentación de esta evaluación; módulo Next.js de la PA4 |
 | Claudia Beatriz Guillen Baca | Integrante | Grabación y publicación del video de exposición en YouTube |
-| Angel Anticona Gonza | Integrante | Miembro del equipo; su aporte previo puede verificarse en el historial de commits |
+| Angel Anticona Gonza | Integrante | Elaboración del informe y edición del video de exposición |
 | Fabian Marcelo Davila Herrera | Integrante | Miembro del equipo; su aporte previo puede verificarse en el historial de commits |
-| Isaac Arturo Claudio Saldaña | Integrante | Toma de capturas de evidencia (`docs/evidencias/`) y elaboración del informe de evidencias |
+| Isaac Arturo Claudio Saldaña | Integrante | Toma de capturas de evidencia (`docs/evidencias/`) |
 
 El aporte de cada persona en etapas anteriores puede contrastarse con el historial de commits del repositorio.
 
@@ -55,7 +55,9 @@ Detalle de URLs, variables de entorno y verificación: [`docs/despliegue.md`](do
 Flujo de extremo a extremo con la solución desplegada: registro → inicio de sesión → crear, listar,
 editar y eliminar solicitudes → recargar (F5) y comprobar persistencia en Atlas → cerrar sesión.
 La autenticación JWT y las rutas protegidas se conservan de las etapas anteriores.
-Evidencias: figuras 05 a 15 en [`docs/evidencias/`](docs/evidencias/) (inicio de sesión, registro, crear, editar, eliminar y persistencia tras F5).
+Evidencias: figuras 05 a 15 en [`docs/evidencias/`](docs/evidencias/) (inicio de sesión, registro, crear, editar, eliminar y persistencia tras F5). Los datos quedan guardados en MongoDB Atlas (figura 20).
+
+![Colecciones en Atlas](docs/evidencias/20-atlas-colecciones.png)
 
 ![Persistencia tras recargar (F5)](docs/evidencias/15-persistencia-f5.png)
 
@@ -69,6 +71,7 @@ Implementado y explicado en [`docs/seguridad.md`](docs/seguridad.md):
 - **HTTPS/SSL:** certificados gestionados por Vercel y Render; HSTS de 1 año y cookie `Secure` con `NODE_ENV=production`.
 - **Helmet.js** (`backend/src/server.js`): CSP estricta (`default-src 'none'`), HSTS, `nosniff`, `Referrer-Policy: no-referrer`. El frontend añade sus cabeceras con `plataforma-react/vercel.json` (CSP propia, `X-Frame-Options: DENY`, `Permissions-Policy`).
   ![Cabeceras en Vercel](docs/evidencias/16-cabeceras-vercel.png)
+  ![Cabeceras de la API en Render](docs/evidencias/21-cabeceras-api-render.png)
 - **XSS:** escape automático de React, sanitización en el servidor (`sanitizar.middleware.js`: elimina etiquetas HTML y caracteres de control), CSP y cookie `HttpOnly`.
 - **CSRF** (`csrf.middleware.js`): cookie `SameSite=Lax` más token = HMAC-SHA256 del JWT de sesión, devuelto en login y `/api/auth/me`, guardado solo en memoria del cliente y enviado en `X-CSRF-Token` en POST/PUT/PATCH/DELETE. Se compara con `timingSafeEqual`.
   ![Token CSRF enviado](docs/evidencias/17-csrf-token-enviado.png)
@@ -82,6 +85,8 @@ Auditoría del 15/12/2026 sobre https://pa4-solicitudes-react.vercel.app/ (móvi
 | Rendimiento | Accesibilidad | Recomendaciones | SEO |
 | --- | --- | --- | --- |
 | 100 | 88 | 96 | 91 |
+
+![Reporte Lighthouse](docs/evidencias/19-lighthouse-escritorio.jpg)
 
 Hallazgos, correcciones aplicadas (botón de contraseña con `aria-label` y área táctil mayor) y plan de mejora en
 [`docs/lighthouse.md`](docs/lighthouse.md). CI/CD con GitHub Actions es opcional y no se incluye.
@@ -127,10 +132,12 @@ ni credenciales.
 | Cabeceras de seguridad del frontend en Vercel (figura 16) | Realizada |
 | Token CSRF enviado y rechazo 403 sin token (figuras 17 y 18) | Realizadas |
 | Reporte Lighthouse móvil y escritorio ([`docs/lighthouse.md`](docs/lighthouse.md)) | Realizado |
-| Cabeceras de la API en Render con `curl -I`, captura de la colección en Atlas y prueba XSS en la nube | PENDIENTE de captura |
-| Capturas de pantalla del reporte Lighthouse | PENDIENTE de captura |
+| Cabeceras de la API en Render con `curl -I` (figura 21) | Realizada |
+| Colecciones `solicitudes` y `usuarios` en MongoDB Atlas (figura 20) | Realizada |
+| Captura del reporte Lighthouse (figura 19) | Realizada |
+| Prueba XSS en la nube (captura) | PENDIENTE de captura; la sanitización está cubierta por pruebas automatizadas |
 
-Índice completo de capturas en [`docs/evidencias/`](docs/evidencias/): 01 configuración de Render, 02 variables (ocultas), 03 despliegues Vercel, 04 logs de Render con conexión a MongoDB, 05 login, 06 inicio con sesión, 07 registro, 08 cuenta creada, 09 crear solicitud, 10 lista, 11 editar, 12 actualizada, 13 confirmación de eliminar, 14 eliminada, 15 persistencia tras F5, 16 cabeceras Vercel, 17 token CSRF, 18 rechazo 403.
+Índice completo de capturas en [`docs/evidencias/`](docs/evidencias/): 01 configuración de Render, 02 variables (ocultas), 03 despliegues Vercel, 04 logs de Render con conexión a MongoDB, 05 login, 06 inicio con sesión, 07 registro, 08 cuenta creada, 09 crear solicitud, 10 lista, 11 editar, 12 actualizada, 13 confirmación de eliminar, 14 eliminada, 15 persistencia tras F5, 16 cabeceras Vercel, 17 token CSRF, 18 rechazo 403, 19 reporte Lighthouse, 20 colecciones en Atlas, 21 cabeceras de la API en Render.
 
 ## 7. Conclusiones
 
@@ -154,4 +161,4 @@ docs/               Despliegue, seguridad, Lighthouse y evidencias
 
 ## 9. Video de exposición
 
-**Video público de YouTube:** [PEGAR AQUÍ EL ENLACE]
+**Video público de YouTube:** [https://youtu.be/65zwh5zkLzM](https://youtu.be/65zwh5zkLzM)

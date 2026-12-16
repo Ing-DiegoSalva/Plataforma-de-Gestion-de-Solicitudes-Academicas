@@ -50,4 +50,4 @@ Estas correcciones se publican con el siguiente despliegue; se espera que la cat
 
 ## Evidencia
 
-Las capturas de los reportes (móvil y escritorio) están en `docs/evidencias/` (pendientes de añadir) y se referencian en el [README](../README.md).
+La captura del reporte (escritorio) está en `docs/evidencias/19-lighthouse-escritorio.jpg` y se referencian en el [README](../README.md).
