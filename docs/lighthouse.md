@@ -50,4 +50,4 @@ Estas correcciones se publican con el siguiente despliegue; se espera que la cat
 
 ## Evidencia
 
-Las capturas de los reportes (móvil y escritorio) están en `docs/evidencias/` y referenciadas en el [README](../README.md).
+Las capturas de los reportes (móvil y escritorio) están en `docs/evidencias/` (pendientes de añadir) y se referencian en el [README](../README.md).

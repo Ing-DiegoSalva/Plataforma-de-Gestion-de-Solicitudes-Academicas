@@ -5,18 +5,18 @@
 
 **Video público de YouTube:** [PEGAR AQUÍ EL ENLACE]
 
-> Las secciones marcadas como **PENDIENTE** se completan con evidencias del despliegue final
-> (capturas y reporte de Lighthouse). No se presentan como realizadas pruebas que no lo estén.
+> Este README solo declara como realizado lo que cuenta con evidencia en `docs/` o en el historial de commits.
+> Lo que aún no tiene evidencia figura como pendiente en la sección 6.
 
 ## 1. Integrantes
 
 | Integrante | Rol | Participación |
 | --- | --- | --- |
 | Diego Fernando Salva Puerta | Responsable técnico de la EI | Despliegue, seguridad (Helmet, CSRF, XSS), pruebas, auditoría Lighthouse y documentación de esta evaluación; módulo Next.js de la PA4 |
-| Claudia Beatriz Guillen Baca | Integrante | PENDIENTE: completar con su participación real |
-| Angel Anticona Gonza | Integrante | PENDIENTE: completar con su participación real |
-| Fabian Marcelo Davila Herrera | Integrante | PENDIENTE: completar con su participación real |
-| Isaac Arturo Claudio Saldaña | Integrante | PENDIENTE: completar con su participación real |
+| Claudia Beatriz Guillen Baca | Integrante | Grabación y publicación del video de exposición en YouTube |
+| Angel Anticona Gonza | Integrante | Miembro del equipo; su aporte previo puede verificarse en el historial de commits |
+| Fabian Marcelo Davila Herrera | Integrante | Miembro del equipo; su aporte previo puede verificarse en el historial de commits |
+| Isaac Arturo Claudio Saldaña | Integrante | Toma de capturas de evidencia (`docs/evidencias/`) y elaboración del informe de evidencias |
 
 El aporte de cada persona en etapas anteriores puede contrastarse con el historial de commits del repositorio.
 
@@ -36,7 +36,7 @@ medidas contra XSS y CSRF y Helmet.js, y revisados con Lighthouse.
 | Frontend | React, Vite, React Router, Context API, Redux Toolkit | Vercel |
 | Backend | Node.js, Express 5, JWT en cookie HttpOnly, Helmet | Render |
 | Base de datos | MongoDB, Mongoose | MongoDB Atlas |
-| Complemento | Next.js (SSG, SSR, rutas dinámicas) — `plataforma-next/` | Vercel |
+| Complemento | Next.js (SSG, SSR, rutas dinámicas) — `plataforma-next/` | Vercel — https://plataforma-de-gestion-de-solicitude.vercel.app/ |
 
 ```text
 Navegador ─HTTPS─▶ Vercel (React) ─rewrite /api/*─▶ Render (Express) ─TLS─▶ MongoDB Atlas
@@ -55,20 +55,36 @@ Detalle de URLs, variables de entorno y verificación: [`docs/despliegue.md`](do
 Flujo de extremo a extremo con la solución desplegada: registro → inicio de sesión → crear, listar,
 editar y eliminar solicitudes → recargar (F5) y comprobar persistencia en Atlas → cerrar sesión.
 La autenticación JWT y las rutas protegidas se conservan de las etapas anteriores.
-Evidencias: **PENDIENTE** (capturas en `docs/evidencias/`).
+Evidencias: figuras 05 a 15 en [`docs/evidencias/`](docs/evidencias/) (inicio de sesión, registro, crear, editar, eliminar y persistencia tras F5).
+
+![Persistencia tras recargar (F5)](docs/evidencias/15-persistencia-f5.png)
+
+Durante las pruebas en la nube se detectó y corrigió un error: el formulario de edición enviaba estados inválidos
+(«Aprobado»/«Rechazado») y la traducción automática del navegador alteraba las opciones; la API respondía 400.
+Se corrigió en `SolicitudCard.jsx` (valores explícitos en cada `<option>`) y se añadió `notranslate` en `index.html`.
 
 ### Actividad 3 — Seguridad de la aplicación desplegada
 Implementado y explicado en [`docs/seguridad.md`](docs/seguridad.md):
 
-- **HTTPS/SSL:** certificados gestionados por Vercel y Render, HSTS y cookie `Secure` en producción.
-- **Helmet.js:** CSP estricta, HSTS, `nosniff`, `Referrer-Policy`, entre otras (`backend/src/server.js`).
-- **XSS:** escape de React, sanitización de entradas en el servidor, CSP y cookie `HttpOnly`.
-- **CSRF:** cookie `SameSite=Lax` y token CSRF ligado a la sesión (`X-CSRF-Token`).
-- Límite de intentos en login/registro, rechazo de operadores NoSQL y regex escapado en filtros.
+- **HTTPS/SSL:** certificados gestionados por Vercel y Render; HSTS de 1 año y cookie `Secure` con `NODE_ENV=production`.
+- **Helmet.js** (`backend/src/server.js`): CSP estricta (`default-src 'none'`), HSTS, `nosniff`, `Referrer-Policy: no-referrer`. El frontend añade sus cabeceras con `plataforma-react/vercel.json` (CSP propia, `X-Frame-Options: DENY`, `Permissions-Policy`).
+  ![Cabeceras en Vercel](docs/evidencias/16-cabeceras-vercel.png)
+- **XSS:** escape automático de React, sanitización en el servidor (`sanitizar.middleware.js`: elimina etiquetas HTML y caracteres de control), CSP y cookie `HttpOnly`.
+- **CSRF** (`csrf.middleware.js`): cookie `SameSite=Lax` más token = HMAC-SHA256 del JWT de sesión, devuelto en login y `/api/auth/me`, guardado solo en memoria del cliente y enviado en `X-CSRF-Token` en POST/PUT/PATCH/DELETE. Se compara con `timingSafeEqual`.
+  ![Token CSRF enviado](docs/evidencias/17-csrf-token-enviado.png)
+  ![Rechazo 403 sin token](docs/evidencias/18-csrf-rechazo-403.png)
+- **Otras medidas:** límite de intentos (20 por 15 min en login/registro, 300 por 15 min en la API), cuerpo JSON máximo de 10 KB, rechazo de claves con `$` o `.` (inyección NoSQL), regex escapado en filtros, `trust proxy` para Render y arranque abortado si falta `JWT_SECRET`.
+- **Pruebas** (`backend/test/seguridad.test.js`): cabeceras Helmet, 401 sin sesión, JSON malformado (400), límite de login (429), casos CSRF y sanitización XSS/NoSQL. Suite completa: 38 de 38 pruebas.
 
 ### Actividad 4 — Auditoría con Lighthouse, evidencias y mejora
-Auditoría sobre la aplicación desplegada: **PENDIENTE** (reporte, resultados, conclusiones y plan de mejora
-en [`docs/lighthouse.md`](docs/lighthouse.md)). CI/CD con GitHub Actions es opcional y no se incluye.
+Auditoría del 15/12/2026 sobre https://pa4-solicitudes-react.vercel.app/ (móvil y escritorio):
+
+| Rendimiento | Accesibilidad | Recomendaciones | SEO |
+| --- | --- | --- | --- |
+| 100 | 88 | 96 | 91 |
+
+Hallazgos, correcciones aplicadas (botón de contraseña con `aria-label` y área táctil mayor) y plan de mejora en
+[`docs/lighthouse.md`](docs/lighthouse.md). CI/CD con GitHub Actions es opcional y no se incluye.
 
 ## 5. Cómo ejecutar o revisar
 
@@ -105,10 +121,16 @@ ni credenciales.
 | --- | --- |
 | Pruebas automatizadas del backend (`npm test`): 38 pruebas, incluidas las de seguridad | Realizadas |
 | Compilación de React (`npm run build`) | Realizada |
-| Cabeceras de seguridad del backend verificadas localmente | Realizada |
-| Capturas del flujo end-to-end en la nube (`docs/evidencias/`) | PENDIENTE |
-| Capturas de HTTPS/certificado y cabeceras en el despliegue | PENDIENTE |
-| Reporte Lighthouse (`docs/lighthouse.md`) | PENDIENTE |
+| Backend en Render y variables de entorno con valores ocultos (figuras 01, 02, 04) | Realizadas |
+| Frontend en Vercel (figura 03) | Realizada |
+| Flujo end-to-end en la nube: registro, login, crear, editar, eliminar, F5 (figuras 05 a 15) | Realizadas |
+| Cabeceras de seguridad del frontend en Vercel (figura 16) | Realizada |
+| Token CSRF enviado y rechazo 403 sin token (figuras 17 y 18) | Realizadas |
+| Reporte Lighthouse móvil y escritorio ([`docs/lighthouse.md`](docs/lighthouse.md)) | Realizado |
+| Cabeceras de la API en Render con `curl -I`, captura de la colección en Atlas y prueba XSS en la nube | PENDIENTE de captura |
+| Capturas de pantalla del reporte Lighthouse | PENDIENTE de captura |
+
+Índice completo de capturas en [`docs/evidencias/`](docs/evidencias/): 01 configuración de Render, 02 variables (ocultas), 03 despliegues Vercel, 04 logs de Render con conexión a MongoDB, 05 login, 06 inicio con sesión, 07 registro, 08 cuenta creada, 09 crear solicitud, 10 lista, 11 editar, 12 actualizada, 13 confirmación de eliminar, 14 eliminada, 15 persistencia tras F5, 16 cabeceras Vercel, 17 token CSRF, 18 rechazo 403.
 
 ## 7. Conclusiones
 
@@ -118,7 +140,8 @@ ni credenciales.
   (sanitización y validación) y sesión (cookie `HttpOnly`, `SameSite` y token CSRF).
 - Limitaciones: estilos en línea que exigen `'unsafe-inline'` en `style-src`, acceso a Atlas abierto por el
   plan gratuito, y arranque lento de Render tras inactividad.
-- **PENDIENTE:** conclusiones finales con base en los resultados de Lighthouse.
+- Lighthouse confirmó un rendimiento de 100 en móvil y escritorio gracias al servido estático por CDN; la accesibilidad (88) mejoró en el código al etiquetar el botón de contraseña y ampliar su área táctil, y queda por re-auditar. El 401 en consola y el `robots.txt` ausente son avisos esperables en una aplicación con sesión.
+- Aprendizaje principal: el despliegue inicial servía código antiguo porque Vercel y Render apuntaban a la rama y al repositorio equivocados; verificar con `curl -I` las cabeceras reales evitó entregar una versión sin seguridad.
 
 ## 8. Estructura del repositorio
 
@@ -126,7 +149,6 @@ ni credenciales.
 backend/            API REST (Express), middleware de seguridad, pruebas
 plataforma-react/   Frontend principal (React + Vite)
 plataforma-next/    Módulo complementario Next.js (SSG, SSR, rutas dinámicas)
-plataforma-gestion/ Prototipo Angular de etapas anteriores
 docs/               Despliegue, seguridad, Lighthouse y evidencias
 ```
 

@@ -14,7 +14,7 @@ Navegador ──HTTPS──▶ Vercel (React + Vite, SPA)
 | Frontend (React) | Vercel | https://pa4-solicitudes-react.vercel.app/ |
 | Backend (Express) | Render | https://pa4-solicitudes-api.onrender.com/ |
 | Base de datos | MongoDB Atlas | Clúster remoto (la cadena de conexión no se publica) |
-| Frontend complementario (Next.js) | Vercel | _PENDIENTE: completar con la URL vigente_ |
+| Frontend complementario (Next.js) | Vercel | https://plataforma-de-gestion-de-solicitude.vercel.app/ |
 
 Como el navegador solo habla con el dominio de Vercel, la cookie de sesión se emite
 para ese dominio y las llamadas a `/api/*` son del mismo origen. Vercel las reenvía
